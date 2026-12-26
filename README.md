@@ -10,17 +10,24 @@ This repo holds releases only, not the source. The release workflow of `alebairo
 In a clone of any git repository (installs `cooknship-kernel` into `~/.local/bin` — separate from `cooknship` so both coexist with zero conflicts):
 
 ```bash
-curl -fsSL https://github.com/alebairos/cooknship-kernel-releases/releases/download/v0.1.0-rc.1/install.sh | sh
+curl -fsSL https://github.com/alebairos/cooknship-kernel-releases/releases/download/v0.1.0-rc.2/install.sh | sh
 cooknship-kernel --version
-cooknship-kernel init --test-fast '<fast test command>' --test-full '<full test command>'
+cooknship-kernel init --remote origin --test-fast '<fast test>' --test-full '<full test>'
 cooknship-kernel next
 ```
 
-- **Zero repo files written:** `init` creates `refs/cooknship/ledger` and local `.git/cooknship/` keys/config; your working tree stays 100% clean.
-- **Minimal remote refs (`1 + R`):** only `refs/cooknship/ledger` and one `refs/cooknship/lease/<repo>` per product repo (`0` `refs/runs/*` ref sprawl).
-- **Optimistic fast lane & per-repo lease:** disjoint WIs land in parallel via `git merge-tree` conflict skip and fast/full lane scheduling; `cooknship-kernel land --watch` renews its per-repo TTL CAS lease.
-- **BIP-340 signed facts & risk preservation:** machine facts carry Schnorr signatures verified by `cooknship-kernel verify --full`; clean rebases preserve human risk approvals via `cleared_risk_hash`.
-- **Multi-repo:** pass `--host <ledger-repo> --repo <name>=<path>` to coordinate multiple repos under one ledger while running independent per-repo land leases.
+For multi-repo hosts (e.g. `engine` + `app` with different test suites):
+
+```bash
+cooknship-kernel init --host <host-dir> --remote origin \
+  --repo engine=./engine --repo app=./app \
+  --test-for engine='cargo test' --test-for app='flutter test'
+```
+
+- **Start agents with one sentence:** *"Run `cooknship-kernel next --as <role>` and follow it; never run human (`relay`) commands yourself."* Use `cooknship-kernel guide` or `<cmd> --help` anytime (0 repo files written).
+- **Real checks & fail-closed CLI:** `intent --check <script-path|blob>` auto-hashes a check script into Git; `certify` runs `base_check`, `attest` runs repo tests + overlaid checks in `bwrap`, `land` keeps your checkout clean and pushes the landed branch, `record-checks` runs checks against the landed tip, and every refusal/unknown flag exits `1` with a recovery hint.
+- **Parallel stigmergy out of the box:** Local `git worktree` slots share `.git/cooknship/` automatically; fresh clones attach with `cooknship-kernel join --remote origin`. Worker `next --as <actor>` claims an ephemeral TTL pheromone on `refs/cooknship/claims/<repo>` (never bloats `refs/cooknship/ledger`; auto-evaporates on crash; pass `--peek` for read-only).
+- **Human authority separation:** Keys are mode `0600`; the human key lives outside the repo (`~/.config/cooknship-kernel/`, or `--human-key` / `--human-signer <cmd>`), and human gates (`spec-accept`, `approve`, `verdict`) require explicit `--as human`.
 - **Platforms:** Linux `x86_64` (static musl) and macOS (`arm64` + `x86_64`). Windows (`x86_64-pc-windows-msvc` + `install.ps1`) is planned next.
 <!-- quickstart end -->
 
@@ -31,6 +38,6 @@ curl -fsSL https://github.com/alebairos/cooknship-kernel-releases/releases/lates
 cooknship-kernel --version
 ```
 
-*(For prereleases such as `v0.1.0-rc.1`, replace `latest/download` with `download/v0.1.0-rc.1`.)*
+*(For prereleases such as `v0.1.0-rc.2`, replace `latest/download` with `download/v0.1.0-rc.2`.)*
 
 `install.sh` carries the sha256 of each archive of its release and refuses anything that does not match. It installs `cooknship-kernel` into `~/.local/bin` (set `COOKNSHIP_KERNEL_BIN` to change it). Builds: Linux `x86_64` (static musl), macOS `arm64`, macOS `x86_64`. Windows planned next.
