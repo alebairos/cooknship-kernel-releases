@@ -10,7 +10,7 @@ This repo holds releases only, not the source. The release workflow of `alebairo
 In a clone of any git repository (installs `cooknship-kernel` into `~/.local/bin` — separate from `cooknship` so both coexist with zero conflicts):
 
 ```bash
-curl -fsSL https://github.com/alebairos/cooknship-kernel-releases/releases/download/v0.1.7/install.sh | sh
+curl -fsSL https://github.com/alebairos/cooknship-kernel-releases/releases/download/v0.1.8/install.sh | sh
 cooknship-kernel --version
 cooknship-kernel init --remote origin --test-fast '<fast test>' --test-full '<full test>'
 cooknship-kernel next
