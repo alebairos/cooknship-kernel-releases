@@ -10,7 +10,7 @@ This repo holds releases only, not the source. The release workflow of `alebairo
 In a clone of any git repository (installs `cooknship-kernel` into `~/.local/bin` — separate from `cooknship` so both coexist with zero conflicts):
 
 ```bash
-curl -fsSL https://github.com/alebairos/cooknship-kernel-releases/releases/download/v0.2.6/install.sh | sh
+curl -fsSL https://github.com/alebairos/cooknship-kernel-releases/releases/download/v0.2.7/install.sh | sh
 cooknship-kernel --version
 cooknship-kernel init --remote origin --test-fast '<fast test>' --test-full '<full test>'
 cooknship-kernel next
@@ -25,7 +25,7 @@ cooknship-kernel init --host <host-dir> --remote origin \
 ```
 
 - **Start agents with one sentence:** *"Run `cooknship-kernel next --as <role>` and follow it; never run human (`relay`) commands yourself."* Use `cooknship-kernel guide` or `<cmd> --help` anytime (0 repo files written).
-- **Real checks & fail-closed CLI:** `intent --check <script-path|blob>` embeds certified check blobs directly inside `refs/cooknship/ledger` (travels automatically to joined clones); `certify` runs `base_check`, `attest` runs repo tests + overlaid checks in `bwrap`, `land` keeps your checkout clean and pushes the landed branch (or pass `--no-push` / use a staging `--branch` for protected-`main` PR workflows + `cooknship-kernel verify --full` in CI), and every refusal/bad key exits `1` before appending to the ledger.
+- **Real checks & fail-closed CLI:** `intent --check <script-path|blob>` embeds certified check blobs directly inside `refs/cooknship/ledger` (travels automatically to joined clones); `certify` runs `base_check`, `attest` runs repo tests + overlaid checks in `bwrap`, `land` signs the `Land` your executor measured and appends it to the ledger by compare-and-swap on its tip (stacking and testing trees, moving and pushing branches, and PR workflows are your harness's; gate CI with `cooknship-kernel verify --full`), and every refusal/bad key exits `1` before appending to the ledger.
 - **Zero-copy multi-clone & stigmergy:** Local `git worktree` slots share `.git/cooknship/` automatically. Remote clones run `cooknship-kernel join --remote origin` (auto-binds the canonical genesis repo name) + `keygen --out <key>`, enroll workers via `enroll --session <id> --pubkey <pub> --as <master>`, and register remote runner hosts via `add-machine --machine <id> --pubkey <pub> --as human` + `join --machine <id> --machine-key <key>` — zero private keys copied across machines.
 - **Human authority separation:** Keys are mode `0600` (and `keygen`/`enroll --key-out` refuse to overwrite); the human key lives outside the repo (`~/.config/cooknship-kernel/`, `--human-key`, or external `--human-signer <cmd>` signing 64-hex BIP-340 digests on stdin), and human gates (`spec-accept`, `approve`, `verdict`, `add-machine`) require explicit `--as human`.
 - **Platforms:** Linux `x86_64` (static musl) and macOS (`arm64` + `x86_64`). Windows (`x86_64-pc-windows-msvc` + `install.ps1`) is planned next.
